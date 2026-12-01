@@ -1,5 +1,6 @@
 import { demonstrateMeasurementService, createMeasurement } from './utils/measurementUtils';
 import { OHIFMessageType } from './utils/enums';
+import { isMessageFromParent, postToParent } from './utils/parentWindow';
 import toolbarButtonsValidated from '../../deemea-mode/src/toolbarButtonsValidated';
 import toolbarButtonsValidated3d from '../../deemea-mode-3d/src/toolbarButtonsValidated3d';
 import toolbarButtons from '../../deemea-mode/src/toolbarButtons';
@@ -38,28 +39,22 @@ const commandsModule = ({ servicesManager, commandsManager }) => {
       CornerstoneViewportService.subscribe(
         CornerstoneViewportService.EVENTS.VIEWPORT_DATA_CHANGED,
         ({ viewportId }) => {
-          window.parent.postMessage(
-            {
-              type: OHIFMessageType.IMAGE_READY,
-            },
-            '*'
-          );
+          postToParent({
+            type: OHIFMessageType.IMAGE_READY,
+          });
 
           const imageMetadata =
             CornerstoneViewportService.getCornerstoneViewport(viewportId)?.getImageData?.();
 
           if (imageMetadata) {
-            window.parent.postMessage(
-              {
-                type: OHIFMessageType.IMAGE_SIZE,
-                message: {
-                  width: imageMetadata.dimensions[0],
-                  height: imageMetadata.dimensions[1],
-                  pixelSpacing: imageMetadata.spacing[0],
-                },
+            postToParent({
+              type: OHIFMessageType.IMAGE_SIZE,
+              message: {
+                width: imageMetadata.dimensions[0],
+                height: imageMetadata.dimensions[1],
+                pixelSpacing: imageMetadata.spacing[0],
               },
-              '*'
-            );
+            });
           }
           if (segmentationLoaded) {
             return;
@@ -112,6 +107,11 @@ const commandsModule = ({ servicesManager, commandsManager }) => {
       );
 
       window.addEventListener('message', event => {
+        // Only trust messages from the embedding webapp, on an allowed origin
+        if (!isMessageFromParent(event)) {
+          return;
+        }
+
         if (event.data.type === OHIFMessageType.IMAGE_STATUS) {
           // Only run these toolbar updates in our deemea/deemea-3d viewers to avoid unnecessary updates in other routes
           const activeRoute = window.location.pathname.split('/')[1];
@@ -231,17 +231,14 @@ const commandsModule = ({ servicesManager, commandsManager }) => {
 
           viewport.render();
 
-          window.parent.postMessage(
-            {
-              type: OHIFMessageType.IMAGE_SIZE,
-              message: {
-                width: imageWidth,
-                height: imageHeight,
-                pixelSpacing,
-              },
+          postToParent({
+            type: OHIFMessageType.IMAGE_SIZE,
+            message: {
+              width: imageWidth,
+              height: imageHeight,
+              pixelSpacing,
             },
-            '*'
-          );
+          });
         }
 
         if (event.data.type === OHIFMessageType.SAVE_SEGMENTATION_STATS) {
@@ -262,32 +259,26 @@ const commandsModule = ({ servicesManager, commandsManager }) => {
           });
 
           if (stats && Object.entries(stats).length) {
-            window.parent.postMessage(
-              {
-                type: OHIFMessageType.SEND_SEGMENTATION_STATS,
-                message: {
-                  stats,
-                },
+            postToParent({
+              type: OHIFMessageType.SEND_SEGMENTATION_STATS,
+              message: {
+                stats,
               },
-              '*'
-            );
+            });
           }
         }
       });
     },
     linkMeasurement: info => {
       const measurementId = info?.value?.data?.label?.measurementId;
-      window.parent.postMessage(
-        {
-          type: OHIFMessageType.LINK_MEASURE,
-          message: {
-            elementType: info.toolName,
-            uid: info.uid,
-            measurementId,
-          },
+      postToParent({
+        type: OHIFMessageType.LINK_MEASURE,
+        message: {
+          elementType: info.toolName,
+          uid: info.uid,
+          measurementId,
         },
-        '*'
-      );
+      });
     },
     createForms: () => {
       const { measurementService } = servicesManager.services;
@@ -298,17 +289,14 @@ const commandsModule = ({ servicesManager, commandsManager }) => {
             servicesManager,
             event.measurement.points
           );
-          window.parent.postMessage(
-            {
-              type: OHIFMessageType.CREATE_MEASURE,
-              message: {
-                points: normalizedPoints,
-                elementType: event.measurement.toolName,
-                uid: event.measurement.uid,
-              },
+          postToParent({
+            type: OHIFMessageType.CREATE_MEASURE,
+            message: {
+              points: normalizedPoints,
+              elementType: event.measurement.toolName,
+              uid: event.measurement.uid,
             },
-            '*'
-          );
+          });
         }
       });
 
@@ -347,13 +335,10 @@ const commandsModule = ({ servicesManager, commandsManager }) => {
         };
 
         if (normalizedPoints) {
-          window.parent.postMessage(
-            {
-              type: OHIFMessageType.UPDATE_MEASURE,
-              message: dataToSend,
-            },
-            '*'
-          );
+          postToParent({
+            type: OHIFMessageType.UPDATE_MEASURE,
+            message: dataToSend,
+          });
         }
       });
     },
@@ -364,23 +349,17 @@ const commandsModule = ({ servicesManager, commandsManager }) => {
         const measurementId = measurement.label.measurementId;
         measurementService.remove(uid);
 
-        window.parent.postMessage(
-          {
-            type: OHIFMessageType.DELETE_MEASURE,
-            message: { uid, measurementId },
-          },
-          '*'
-        );
+        postToParent({
+          type: OHIFMessageType.DELETE_MEASURE,
+          message: { uid, measurementId },
+        });
       }
     },
     resetPoints: () => {
       const { measurementService, uiDialogService } = servicesManager.services;
-      window.parent.postMessage(
-        {
-          type: OHIFMessageType.RESET_POINTS,
-        },
-        '*'
-      );
+      postToParent({
+        type: OHIFMessageType.RESET_POINTS,
+      });
       uiDialogService.hide('context-menu');
       measurementService.clearMeasurements();
     },

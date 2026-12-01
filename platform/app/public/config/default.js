@@ -8,6 +8,8 @@ window.config = {
   ...baseConfig,
   name: 'config/default.js',
   defaultDataSourceName: 'SANDBOX',
+  // Webapp origins allowed to embed the viewer and exchange postMessage with it (local webapp)
+  allowedParentOrigins: ['http://localhost:3005'],
   dangerouslyUseDynamicConfig: {
     enabled: true,
     // Only allow config URLs from trusted deemea.com subdomains or localhost (dev)
