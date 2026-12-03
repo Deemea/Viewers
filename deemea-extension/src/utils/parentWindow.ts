@@ -7,8 +7,6 @@
 
 type WindowWithConfig = Window & { config?: { allowedParentOrigins?: unknown } };
 
-let hasWarnedUnknownParent = false;
-
 const getAllowedParentOrigins = (): string[] => {
   const origins = (window as WindowWithConfig).config?.allowedParentOrigins;
   return Array.isArray(origins) ? origins : [];
@@ -46,12 +44,9 @@ export const postToParent = (message: unknown): void => {
 
   const targetOrigin = getParentOrigin();
   if (!targetOrigin) {
-    if (!hasWarnedUnknownParent) {
-      hasWarnedUnknownParent = true;
       console.warn(
         'Viewer embedded by an origin missing from allowedParentOrigins: messages are not sent'
       );
-    }
     return;
   }
 

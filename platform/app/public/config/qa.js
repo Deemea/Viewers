@@ -8,7 +8,7 @@ window.config = {
   name: 'config/qa.js',
   defaultDataSourceName: 'CLOUD_QA',
   // Webapp origins allowed to embed the viewer and exchange postMessage with it
-  allowedParentOrigins: ['https://app.qa.deemea.com'],
+  allowedParentOrigins: ['https://app.qa.deemea.com', 'https://www.app.qa.deemea.com'],
   dangerouslyUseDynamicConfig: {
     enabled: false,
   },

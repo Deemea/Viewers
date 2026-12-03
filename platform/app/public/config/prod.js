@@ -8,11 +8,7 @@ window.config = {
   name: 'config/prod.js',
   defaultDataSourceName: 'dicomweb',
   // Webapp origins allowed to embed the viewer and exchange postMessage with it
-  allowedParentOrigins: [
-    'https://app.deemea.com',
-    'https://www.app.deemea.com',
-    'https://app.prod.deemea.com',
-  ],
+  allowedParentOrigins: ['https://app.deemea.com', 'https://www.app.deemea.com'],
   // No dynamic config in production (reduces attack surface)
   dangerouslyUseDynamicConfig: {
     enabled: false,
