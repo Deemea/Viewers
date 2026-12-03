@@ -7,6 +7,9 @@ window.config = {
   ...baseConfig,
   name: 'config/dev.js',
   defaultDataSourceName: 'DEV_SANTY',
+  // Webapp origins allowed to embed the viewer and exchange postMessage with it
+  // (localhost: local webapp pointed at the dev viewer)
+  allowedParentOrigins: ['https://app.dev.deemea.com', 'http://localhost:3005'],
   dangerouslyUseDynamicConfig: {
     enabled: false,
   },

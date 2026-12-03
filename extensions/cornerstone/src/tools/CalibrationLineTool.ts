@@ -1,6 +1,7 @@
 import { LengthTool, utilities, Enums } from '@cornerstonejs/tools';
 import { callInputDialog } from '@ohif/extension-default';
 import getActiveViewportEnabledElement from '../utils/getActiveViewportEnabledElement';
+import { postToParent } from 'deemea-extension/src/utils/parentWindow';
 
 const { calibrateImageSpacing } = utilities;
 
@@ -71,15 +72,12 @@ export function onCompletedCalibrationLine(
   const adjustCalibration = newLength => {
     const spacingScale = newLength / length;
 
-    window.parent.postMessage(
-      {
-        type: 'update_calibration',
-        message: {
-          calibration: spacingScale,
-        },
+    postToParent({
+      type: 'update_calibration',
+      message: {
+        calibration: spacingScale,
       },
-      '*'
-    );
+    });
 
     // trigger resize of the viewport to adjust the world/pixel mapping
     calibrateImageSpacing(imageId, viewport.getRenderingEngine(), {
