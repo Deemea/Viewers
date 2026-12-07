@@ -11,6 +11,7 @@ import loadModules from '../../pluginImports';
 import { defaultRouteInit } from './defaultRouteInit';
 import { updateAuthServiceAndCleanUrl } from './updateAuthServiceAndCleanUrl';
 import { OHIFMessageType } from 'deemea-extension/src/utils/enums';
+import { isMessageFromParent, postToParent } from 'deemea-extension/src/utils/parentWindow';
 
 const { getSplitParam } = utils;
 
@@ -88,20 +89,9 @@ export default function ModeRoute({
       return;
     }
 
-    const parentOrigin = (() => {
-      try {
-        return new URL(document.referrer).origin;
-      } catch {
-        return null;
-      }
-    })();
-
     const handler = (ev: MessageEvent): void => {
-      // Only accept messages from the embedding parent window (and, when possible, its origin).
-      if (ev.source !== window.parent) {
-        return;
-      }
-      if (parentOrigin && ev.origin !== parentOrigin) {
+      // Only accept the token from the embedding webapp, on an allowed origin.
+      if (!isMessageFromParent(ev)) {
         return;
       }
       if (ev.data?.type !== OHIFMessageType.SET_AUTH_TOKEN) {
@@ -125,7 +115,7 @@ export default function ModeRoute({
 
     window.addEventListener('message', handler);
     // Ask the parent window for the token
-    window.parent.postMessage({ type: OHIFMessageType.REQUEST_AUTH_TOKEN }, parentOrigin ?? '*');
+    postToParent({ type: OHIFMessageType.REQUEST_AUTH_TOKEN });
 
     return () => window.removeEventListener('message', handler);
   }, [authReady, userAuthenticationService]);

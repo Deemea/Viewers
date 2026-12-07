@@ -146,6 +146,11 @@ declare global {
         maxNumPrefetchRequests: number;
         order: 'closest' | 'downward' | 'upward';
       };
+      /**
+       * Deemea: origins of the webapp allowed to embed the viewer in an iframe and to
+       * exchange postMessage with it (e.g. ['https://app.deemea.com']).
+       */
+      allowedParentOrigins?: string[];
     }
 
     export interface Test {

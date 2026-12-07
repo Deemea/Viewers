@@ -2,6 +2,7 @@ import * as cornerstoneTools from '@cornerstonejs/tools';
 import { updateSegmentationStats } from './updateSegmentationStats';
 import { DicomMetadataStore } from '@ohif/core';
 import { OHIFMessageType } from 'deemea-extension/src/utils/enums';
+import { postToParent } from 'deemea-extension/src/utils/parentWindow';
 import axios from 'axios';
 import { useSelectedSegmentationsForViewportStore } from '../stores';
 import { SegmentationRepresentations } from '@cornerstonejs/tools/enums';
@@ -157,15 +158,12 @@ export function setupSegmentationDataModifiedHandler({
           SeriesInstanceUID: naturalizedReport.SeriesInstanceUID,
         });
 
-        window.parent.postMessage(
-          {
-            type: OHIFMessageType.SAVE_SEGMENTATION,
-            message: {
-              seriesInstanceUID: naturalizedReport.SeriesInstanceUID,
-            },
+        postToParent({
+          type: OHIFMessageType.SAVE_SEGMENTATION,
+          message: {
+            seriesInstanceUID: naturalizedReport.SeriesInstanceUID,
           },
-          '*'
-        );
+        });
 
         const isUpdate = !!(study && series);
         if (isUpdate && series !== naturalizedReport.SeriesInstanceUID) {

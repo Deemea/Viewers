@@ -18,6 +18,7 @@ import {
   hasExportableContourData,
 } from '../utils/segmentationExportUtils';
 import { OHIFMessageType } from 'deemea-extension/src/utils/enums';
+import { postToParent } from 'deemea-extension/src/utils/parentWindow';
 
 type PanelSegmentationProps = {
   children?: React.ReactNode;
@@ -91,12 +92,9 @@ export default function PanelSegmentation({
 
     const timeoutId = window.setTimeout(() => {
       if (!noSegmentationMessageRef.current) {
-        window.parent.postMessage(
-          {
-            type: OHIFMessageType.EXPORT_AVAILABLE,
-          },
-          '*'
-        );
+        postToParent({
+          type: OHIFMessageType.EXPORT_AVAILABLE,
+        });
         noSegmentationMessageRef.current = true;
       }
     }, 3000);
