@@ -12,6 +12,10 @@ import { defaultRouteInit } from './defaultRouteInit';
 import { updateAuthServiceAndCleanUrl } from './updateAuthServiceAndCleanUrl';
 import { OHIFMessageType } from 'deemea-extension/src/utils/enums';
 import { isMessageFromParent, postToParent } from 'deemea-extension/src/utils/parentWindow';
+import {
+  isAllowedDataSourceUrl,
+  setActiveDataSourceUrl,
+} from 'deemea-extension/src/utils/dataSourceUrl';
 
 const { getSplitParam } = utils;
 
@@ -97,9 +101,22 @@ export default function ModeRoute({
       if (ev.data?.type !== OHIFMessageType.SET_AUTH_TOKEN) {
         return;
       }
-      const { token: msgToken, studyId: msgStudyId } = ev.data.message ?? {};
+      const {
+        token: msgToken,
+        studyId: msgStudyId,
+        dataSourceUrl: msgDataSourceUrl,
+      } = ev.data.message ?? {};
       if (!msgToken) {
         return;
+      }
+      // The webapp sends the dicomweb URL of the study's center: the data source is pointed at it
+      // before being initialized. Without it, the URL from the config is kept (local fallback).
+      if (msgDataSourceUrl !== undefined) {
+        if (!isAllowedDataSourceUrl(msgDataSourceUrl)) {
+          console.error('Data source URL refused: only https URLs are accepted');
+          return;
+        }
+        setActiveDataSourceUrl(extensionManager, msgDataSourceUrl);
       }
       userAuthenticationService.setServiceImplementation({
         getAuthorizationHeader: () => {
@@ -118,7 +135,7 @@ export default function ModeRoute({
     postToParent({ type: OHIFMessageType.REQUEST_AUTH_TOKEN });
 
     return () => window.removeEventListener('message', handler);
-  }, [authReady, userAuthenticationService]);
+  }, [authReady, userAuthenticationService, extensionManager]);
 
   // An undefined dataSourceName implies that the active data source that is already set in the ExtensionManager should be used.
   if (dataSourceName !== undefined) {

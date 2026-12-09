@@ -1,35 +1,15 @@
 /** @type {AppTypes.Config} */
 // Production environment configuration.
 // Built with: APP_CONFIG=config/prod.js
-const { baseConfig, getDynamicDataSources } = window.deemeaConfig;
+const { baseConfig } = window.deemeaConfig;
 
 window.config = {
   ...baseConfig,
   name: 'config/prod.js',
-  defaultDataSourceName: 'dicomweb',
   // Webapp origins allowed to embed the viewer and exchange postMessage with it
   allowedParentOrigins: ['https://app.deemea.com', 'https://www.app.deemea.com'],
   // No dynamic config in production (reduces attack surface)
   dangerouslyUseDynamicConfig: {
     enabled: false,
   },
-  dataSources: getDynamicDataSources({
-    STRAUBING: { url: 'https://straubing.deemea.com/api/v1/didier', qidoSupportsIncludeField: true, supportsReject: true },
-    MERMOZ: { url: 'https://mermoz.deemea.com/api/v1/didier', qidoSupportsIncludeField: true, supportsReject: true },
-    ERASME: { url: 'https://erasme.deemea.com/api/v1/didier', qidoSupportsIncludeField: true, supportsReject: true },
-    TRICASE: { url: 'https://tricase.deemea.com/api/v1/didier', qidoSupportsIncludeField: true, supportsReject: true },
-    DUBOIS: { url: 'https://dubois.deemea.com/api/v1/didier', qidoSupportsIncludeField: true, supportsReject: true },
-    RENACOT: { url: 'https://renacot.deemea.com/api/v1/didier', qidoSupportsIncludeField: true, supportsReject: true },
-    PROD_SANTY: { url: 'https://santy-prod.deemea.com/api/v1/didier', qidoSupportsIncludeField: true, supportsReject: true },
-    FRANCE_IMAGERIE: 'https://france-imagerie.deemea.com/api/v1/didier',
-    EVESIO: 'https://evesio.deemea.com/api/v1/didier',
-    CHU_TOURS: 'https://deemea-prod.chu-tours.fr/api/v1/didier',
-    RADYON: 'https://vidi-radyon.deemea.com/api/v1/didier',
-    RIM29SUD: 'https://vidi-rim29sud.prod.deemea.com/api/v1/didier',
-    SAINT_QUENTIN: 'https://saint-quentin.prod.deemea.com/api/v1/didier',
-    GHICL: 'https://ghicl.prod.deemea.com/api/v1/didier',
-    ELSAN_CLERMONT: 'https://cimror.deemea.elsan.partners/api/v1/didier',
-    ELSAN_CONTI: 'https://conti.deemea.elsan.partners/api/v1/didier',
-    PROD_F4C: 'https://prod.f4c.deemea.com/api/v1/didier',
-  }),
 };
