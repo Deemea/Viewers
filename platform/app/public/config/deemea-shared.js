@@ -4,85 +4,56 @@
  */
 (function () {
   /**
-   * Builds a dicomweb data source entry for a Didier endpoint.
+   * Builds a dicomweb data source entry for a Didier (or Diego) endpoint.
    * @param {string} sourceName - The OHIF sourceName (used in the URL: /deemea/<sourceName>)
-   * @param {string} rootUrl - The Didier dicomweb root URL (e.g. https://xxx.deemea.com/api/v1/didier)
-   * @param {object} [overrides] - Optional configuration overrides (e.g. { supportsReject: true })
+   * @param {string} [rootUrl] - The dicomweb root URL (e.g. https://xxx.deemea.com/api/v1/didier)
    */
-  function createDidierDataSource(sourceName, rootUrl, overrides) {
+  function createDidierDataSource(sourceName, rootUrl) {
     return {
       namespace: '@ohif/extension-default.dataSourcesModule.dicomweb',
       sourceName: sourceName,
-      configuration: Object.assign(
-        {
-          friendlyName: sourceName.toLowerCase() + '-didier',
-          name: sourceName.toLowerCase() + '-didier',
-          wadoUriRoot: rootUrl,
-          qidoRoot: rootUrl,
-          wadoRoot: rootUrl,
-          qidoSupportsIncludeField: false,
-          imageRendering: 'wadors',
-          thumbnailRendering: 'wadors',
-          enableStudyLazyLoad: true,
-          supportsFuzzyMatching: true,
-          supportsWildcard: false,
-          staticWado: true,
-          singlepart: 'bulkdata,video',
-          bulkDataURI: {
-            enabled: true,
-            relativeResolution: 'studies',
-            transform: url => url.replace('/pixeldata.mp4', '/rendered'),
-          },
-          omitQuotationForMultipartRequest: true,
+      configuration: {
+        friendlyName: sourceName.toLowerCase() + '-didier',
+        name: sourceName.toLowerCase() + '-didier',
+        wadoUriRoot: rootUrl,
+        qidoRoot: rootUrl,
+        wadoRoot: rootUrl,
+        qidoSupportsIncludeField: false,
+        imageRendering: 'wadors',
+        thumbnailRendering: 'wadors',
+        enableStudyLazyLoad: true,
+        supportsFuzzyMatching: true,
+        supportsWildcard: false,
+        staticWado: true,
+        singlepart: 'bulkdata,video',
+        bulkDataURI: {
+          enabled: true,
+          relativeResolution: 'studies',
+          transform: url => url.replace('/pixeldata.mp4', '/rendered'),
         },
-        overrides || {}
-      ),
+        omitQuotationForMultipartRequest: true,
+      },
     };
   }
 
   /**
-   * Builds datasources from a map of { SOURCE_NAME: rootUrl | { url, ...overrides } }.
+   * Single data source used for every center (route: /<mode>/center).
+   * Its URL is not known here: the webapp sends the center's dicomweb URL along with the auth
+   * token, and the viewer points this data source at it (see platform/app/src/routes/Mode/Mode.tsx).
    */
-  function createDataSources(map) {
-    return Object.keys(map).map(sourceName => {
-      const value = map[sourceName];
-      if (typeof value === 'string') {
-        return createDidierDataSource(sourceName, value);
-      }
-      const { url, ...overrides } = value;
-      return createDidierDataSource(sourceName, url, overrides);
-    });
-  }
+  const CENTER_DATA_SOURCE_NAME = 'center';
 
   /**
-   * Builds datasources with dynamic endpoint switching (didier/diego).
-   * Reads 'endpoint' query parameter and replaces /didier with the requested endpoint.
-   * Defaults to 'didier' if no parameter is provided.
-   * @param {object} map - The datasources map (same format as createDataSources)
+   * @param {string} [fallbackUrl] - URL used when no webapp sends one (viewer opened on its own, local only)
    */
-  function getDynamicDataSources(map) {
-    const urlParams = new URLSearchParams(window.location.search);
-    const endpoint = urlParams.get('endpoint') || 'didier';
-
-    // Replace /didier with the requested endpoint in all URLs
-    const updatedMap = {};
-    Object.keys(map).forEach(key => {
-      const value = map[key];
-      if (typeof value === 'string') {
-        updatedMap[key] = value.replace(/\/didier/, `/${endpoint}`);
-      } else {
-        updatedMap[key] = {
-          ...value,
-          url: value.url.replace(/\/didier/, `/${endpoint}`),
-        };
-      }
-    });
-
-    return createDataSources(updatedMap);
+  function createCenterDataSource(fallbackUrl) {
+    return createDidierDataSource(CENTER_DATA_SOURCE_NAME, fallbackUrl);
   }
 
   /** Base config shared by all environments. */
   const baseConfig = {
+    defaultDataSourceName: CENTER_DATA_SOURCE_NAME,
+    dataSources: [createCenterDataSource()],
     routerBasename: null,
     extensions: [],
     modes: [],
@@ -116,7 +87,6 @@
   window.deemeaConfig = {
     baseConfig: baseConfig,
     createDidierDataSource: createDidierDataSource,
-    createDataSources: createDataSources,
-    getDynamicDataSources: getDynamicDataSources,
+    createCenterDataSource: createCenterDataSource,
   };
 })();
